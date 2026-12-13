@@ -44,7 +44,3 @@ python run.py
 | CPU Temp | 75°C | 85°C |
 | GPU/CPU Usage | 80% | 95% |
 | VRAM/RAM | 85% | 95% |
-
-## License
-
-MIT
