@@ -12,6 +12,7 @@ def collect():
         "freq_max": freq.max if freq else 0.0,
         "ram_pct": vm.percent,
         "ram_used_gb": vm.used / 1024 ** 3,
+        "ram_available_gb": vm.available / 1024 ** 3,
         "ram_total_gb": vm.total / 1024 ** 3,
         "temp_c": _cpu_temp(),
     }
