@@ -1,7 +1,9 @@
 """ComputeWatch: desktop hardware monitoring and resource headroom."""
 import json
 import math
+import os
 import platform
+import sys
 import threading
 import time
 from collections import deque
@@ -14,7 +16,13 @@ from computewatch.collectors import cpu, gpu_amd, gpu_apple, gpu_nvidia
 
 HISTORY = 60
 INTERVAL = 1.0
-SETTINGS = Path(__file__).resolve().parent.parent / ".computewatch.json"
+def settings_path():
+    if getattr(sys, "frozen", False):
+        return Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData" / "Local")) / "ComputeWatch" / "settings.json"
+    return Path(__file__).resolve().parent.parent / ".computewatch.json"
+
+
+SETTINGS = settings_path()
 PALETTES = {
     "Dark": dict(bg=(24, 33, 43), panel=(33, 45, 58), frame=(45, 60, 76),
                  text=(232, 238, 245), muted=(166, 180, 196), border=(60, 77, 95),
@@ -277,6 +285,7 @@ class Monitor:
         self.mode = value
         self.apply_mode()
         try:
+            SETTINGS.parent.mkdir(parents=True, exist_ok=True)
             SETTINGS.write_text(json.dumps({"theme": value}), encoding="utf-8")
         except OSError:
             dpg.set_value("status", "Theme changed. Preference could not be saved.")

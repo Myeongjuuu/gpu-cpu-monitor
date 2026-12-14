@@ -2,8 +2,22 @@
 
 **English** | [한국어](README.ko.md)
 
+[**Download for Windows (x64)**](https://github.com/Myeongjuuu/gpu-cpu-monitor/releases/download/v0.1.0/ComputeWatch-0.1.0-windows-x64.zip) · [Releases](https://github.com/Myeongjuuu/gpu-cpu-monitor/releases)
+
 A desktop CPU and GPU monitor for Windows and macOS, built with Python and Dear PyGui.
 See available memory, temperature headroom, and live utilization while training models or developing software.
+
+![ComputeWatch live monitoring and theme switching](docs/assets/demo.gif)
+
+## Windows app
+
+1. Download the Windows ZIP above.
+2. Extract the entire ZIP.
+3. Open the `ComputeWatch` folder and double-click `ComputeWatch.exe`.
+
+No Python installation or terminal commands are required. Keep the `_internal` folder next to the executable. The portable Windows x64 build includes CPU and NVIDIA monitoring; NVIDIA metrics require an installed NVIDIA driver. AMD GPU monitoring currently requires the source installation below. The release is not code-signed.
+
+This is a preview build. Local application-control policy blocked execution of the packaged EXE during validation, so standalone runtime verification is incomplete. The source app, live demo, and dashboard tests were verified. Systems that block unsigned apps may require a signed release; use the source instructions below as an alternative.
 
 ## Features
 
@@ -26,7 +40,7 @@ See available memory, temperature headroom, and live utilization while training 
 
 Sensor availability varies by OS, device, driver, and permissions. Missing readings appear as `--`; CPU temperature, in particular, may be unavailable on Windows.
 
-## Installation
+## Run from source
 
 Install Python and Git, then run:
 
@@ -55,7 +69,7 @@ python run.py
 - **Utilization:** blue bars show compute activity. High CPU or GPU utilization alone is not a warning.
 - **Warnings:** amber and red highlight limited headroom and critical pressure, with accompanying text. The summary reflects reported sensors; delayed updates are marked as unknown.
 - **Core activity:** every logical core is always displayed without a collapse control. Scroll to see lower sections in a smaller window or with multiple GPUs.
-- **Theme:** click `Light mode` or `Dark mode` in the top-right corner to activate that theme. The choice is saved in `.computewatch.json`, which is excluded from Git.
+- **Theme:** click `Light mode` or `Dark mode` in the top-right corner to activate that theme. The Windows app saves the choice in `%LOCALAPPDATA%\ComputeWatch\settings.json`. Source runs use `.computewatch.json`, which is excluded from Git.
 
 These readings describe current conditions. They do not predict future memory allocations or guarantee that a workload will avoid out-of-memory errors. Temperature thresholds are monitoring defaults, not device-specific safety limits.
 
@@ -76,5 +90,7 @@ python -m unittest discover -s tests -v
 The dashboard tests cover memory and temperature thresholds, missing and delayed readings, theme switching and persistence, always-visible core activity, and a simulated four-GPU configuration.
 
 ## License
+
+For packaging instructions, see [Building the Windows app](docs/BUILDING.md).
 
 [MIT](LICENSE)

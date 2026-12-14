@@ -11,6 +11,11 @@ from computewatch import main as app
 
 
 class DashboardTests(unittest.TestCase):
+    def test_packaged_settings_survive_outside_bundle(self):
+        with patch.object(app.sys, "frozen", True, create=True), \
+             patch.dict(app.os.environ, {"LOCALAPPDATA": "C:/example/local"}):
+            self.assertEqual(app.settings_path(), Path("C:/example/local/ComputeWatch/settings.json"))
+
     def setUp(self):
         dpg.create_context()
         with patch.object(app.gpu_nvidia, "is_available", return_value=True), \

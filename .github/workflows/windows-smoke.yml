@@ -1,0 +1,49 @@
+name: Windows release smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published release tag to verify
+        required: true
+        default: v0.1.0
+
+permissions:
+  contents: read
+
+jobs:
+  portable-app:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download, verify and launch the released Windows app
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RELEASE_TAG -notmatch '^v\d+\.\d+\.\d+$') { throw 'Unexpected release tag' }
+          $version = $env:RELEASE_TAG.Substring(1)
+          $name = "ComputeWatch-$version-windows-x64.zip"
+          $base = "https://github.com/Myeongjuuu/gpu-cpu-monitor/releases/download/$env:RELEASE_TAG"
+          Invoke-WebRequest "$base/$name" -OutFile $name
+          Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile SHA256SUMS.txt
+          $expected = (Get-Content SHA256SUMS.txt).Split(' ')[0]
+          $actual = (Get-FileHash -LiteralPath $name -Algorithm SHA256).Hash
+          if ($actual -ne $expected) { throw 'Release checksum mismatch' }
+          Write-Output "SHA256 verified: $actual"
+          Expand-Archive -LiteralPath $name -DestinationPath extracted
+          $exe = (Resolve-Path 'extracted/ComputeWatch/ComputeWatch.exe').Path
+          $app = Start-Process -FilePath $exe -WorkingDirectory $env:RUNNER_TEMP -PassThru
+          try {
+            Start-Sleep -Seconds 10
+            $app.Refresh()
+            if ($app.HasExited) { throw "App exited during startup: $($app.ExitCode)" }
+            if ($app.MainWindowTitle -ne 'ComputeWatch') { throw "Expected main window, found '$($app.MainWindowTitle)'" }
+            Start-Sleep -Seconds 5
+            $app.Refresh()
+            if ($app.HasExited) { throw 'App exited after creating its main window' }
+            Write-Output 'PASS: released EXE started and stayed running with the ComputeWatch main window.'
+          } finally {
+            if (-not $app.HasExited) { Stop-Process -Id $app.Id }
+          }
