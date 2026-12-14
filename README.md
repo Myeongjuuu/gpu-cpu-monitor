@@ -17,7 +17,7 @@ See available memory, temperature headroom, and live utilization while training 
 
 No Python installation or terminal commands are required. Keep the `_internal` folder next to the executable. The portable Windows x64 build includes CPU and NVIDIA monitoring; NVIDIA metrics require an installed NVIDIA driver. AMD GPU monitoring currently requires the source installation below. The release is not code-signed.
 
-This is a preview build. Local application-control policy blocked execution of the packaged EXE during validation, so standalone runtime verification is incomplete. The source app, live demo, and dashboard tests were verified. Systems that block unsigned apps may require a signed release; use the source instructions below as an alternative.
+This is an unsigned preview build. A [separate Windows validation run](https://github.com/Myeongjuuu/gpu-cpu-monitor/actions/runs/49202436884) downloaded the published ZIP, verified its checksum, and confirmed the EXE opens and stays running. Local application-control policy still blocks this unsigned EXE on the development PC. Systems that block unsigned apps may require a signed release; use the source instructions below as an alternative.
 
 ## Features
 
