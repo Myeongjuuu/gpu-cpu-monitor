@@ -1,68 +1,80 @@
 # ComputeWatch
 
-Cross-platform CPU & GPU real-time monitor for Windows and macOS.  
-딥러닝 학습이나 개발 중 GPU·CPU가 과부하되지 않도록 실시간으로 시각화합니다.
+**English** | [한국어](README.ko.md)
+
+A desktop CPU and GPU monitor for Windows and macOS, built with Python and Dear PyGui.
+See available memory, temperature headroom, and live utilization while training models or developing software.
 
 ## Features
 
-- **GPU**: 온도 · 사용률 · VRAM · 전력 · 팬 속도 (60초 실시간 그래프)
-- **CPU**: 전체 · 코어별 사용률 · RAM · 주파수 · 온도
-- 임계값 초과 시 자동 색상 경보 (녹색 → 노란색 → 빨간색)
-- GPU 없는 환경에서는 CPU 전용 모드로 자동 fallback
+- **GPU monitoring:** utilization, available VRAM, temperature, power, and fan speed where supported.
+- **System monitoring:** CPU utilization, activity for every logical core, available RAM, frequency, and temperature where supported.
+- **Resource headroom:** available memory in GB, remaining-capacity bars, and degrees below temperature thresholds.
+- **Live history:** 60-second utilization and memory charts.
+- **Light and dark themes:** one-click switching with a locally saved preference.
+- **Multiple GPUs:** separate sections stacked as GPU 0, GPU 1, and so on.
+- **CPU-only mode:** continue monitoring the system when no supported GPU is detected.
 
-## Platform Support
+## Platform support
 
-| Platform | GPU Backend | Notes |
-|----------|------------|-------|
-| Windows + NVIDIA | `pynvml` | 전체 지원 |
-| Windows + AMD | WMI | 사용률 (제한적) |
-| macOS Apple Silicon | `powermetrics` | sudo 필요 |
-| macOS Intel | — | CPU 전용 모드 |
+| Platform | GPU backend | Availability |
+| --- | --- | --- |
+| Windows + NVIDIA | NVML through `pynvml` | GPU metrics depend on device and driver support |
+| Windows + AMD | WMI | Limited utilization support; additional sensors may be unavailable |
+| macOS + Apple Silicon | `powermetrics` | Requires permission to run `powermetrics` through sudo |
+| macOS + Intel | — | CPU-only monitoring |
+
+Sensor availability varies by OS, device, driver, and permissions. Missing readings appear as `--`; CPU temperature, in particular, may be unavailable on Windows.
 
 ## Installation
 
+Install Python and Git, then run:
+
 ```bash
+git clone https://github.com/Myeongjuuu/gpu-cpu-monitor.git
+cd gpu-cpu-monitor
 pip install -r requirements.txt
 ```
 
-AMD on Windows:
+For AMD monitoring on Windows, also install the optional WMI dependency:
+
 ```bash
 pip install wmi
 ```
 
-## Usage
+## Run
 
 ```bash
 python run.py
 ```
 
-### Appearance
+## Reading the dashboard
 
-- Switch instantly between Light and Dark using the top-right theme button.
-  The selection is saved locally in `.computewatch.json`.
-- GPU utilization, available VRAM and temperature are shown first; CPU and
-  available RAM follow. Memory bars show the free fraction, and the thermal bar
-  shows remaining room below the configured 80°C warning threshold. Longer
-  green bars mean more headroom. Utilization bars show activity in blue.
-- Memory cards emphasize available GB, using the OS's available RAM reading.
-  Memory pressure is highlighted at 85% and 95% used. Temperature cards show
-  degrees below warning/critical thresholds. The summary describes reported
-  sensors only; it does not predict future allocations or guarantee no OOM.
-- **Core activity** always displays individual logical-core usage.
-- Multiple GPUs are stacked vertically as GPU 0, GPU 1, and so on.
-- Charts show the last 60 seconds. Missing sensor values appear as `--`, rather
-  than zero. The layout scrolls when the window is small or multiple GPUs exist.
-- High utilization keeps its normal color. Temperature and memory thresholds
-  use amber/red with a text warning; these are monitoring thresholds rather than
-  device-specific safety limits.
+- **VRAM available / RAM available:** the large number is the remaining capacity. Memory bars show the free fraction, so a longer green bar means more headroom. Available RAM uses the OS's available-memory reading.
+- **Temperature:** the card shows the current GPU temperature and degrees below the warning or critical threshold. The green bar shows remaining room below the 80°C warning threshold.
+- **Utilization:** blue bars show compute activity. High CPU or GPU utilization alone is not a warning.
+- **Warnings:** amber and red highlight limited headroom and critical pressure, with accompanying text. The summary reflects reported sensors; delayed updates are marked as unknown.
+- **Core activity:** every logical core is always displayed without a collapse control. Scroll to see lower sections in a smaller window or with multiple GPUs.
+- **Theme:** click `Light mode` or `Dark mode` in the top-right corner to activate that theme. The choice is saved in `.computewatch.json`, which is excluded from Git.
 
-The interface uses an installed system font when available, with Dear PyGui's
-default font as a fallback. Sensor availability depends on the OS and GPU driver.
+These readings describe current conditions. They do not predict future memory allocations or guarantee that a workload will avoid out-of-memory errors. Temperature thresholds are monitoring defaults, not device-specific safety limits.
 
-## Alert Thresholds
+## Alert thresholds
 
 | Metric | Warning | Critical |
-|--------|---------|----------|
-| GPU Temp | 80°C | 90°C |
-| CPU Temp | 75°C | 85°C |
-| VRAM/RAM | 85% | 95% |
+| --- | --- | --- |
+| GPU temperature | 80°C | 90°C |
+| CPU temperature | 75°C | 85°C |
+| VRAM / RAM used | 85% | 95% |
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The dashboard tests cover memory and temperature thresholds, missing and delayed readings, theme switching and persistence, always-visible core activity, and a simulated four-GPU configuration.
+
+## License
+
+[MIT](LICENSE)
